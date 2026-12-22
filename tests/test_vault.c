@@ -80,7 +80,7 @@ int main(void) {
 
     /* ---- a project file is backed up once per version, and old versions are trimmed ---- */
     {
-        char docs[512], vault[600], project[600], dest[700], projdir[700];
+        char docs[1024], vault[1024], project[1024], dest[1024], projdir[1024];
         snprintf(docs, sizeof docs, "%s/MPC Documents", root);
         snprintf(vault, sizeof vault, "%s/HAKAI Vault", docs);
         snprintf(dest, sizeof dest, "%s/My Song", vault);
@@ -132,7 +132,7 @@ int main(void) {
         CHECK(count_backups(dest) == 2, "a different size in the same second is kept (%d)", count_backups(dest));
 
         /* Other files and the HAKAI Vault folder itself are left alone. */
-        char other[700];
+        char other[1024];
         snprintf(other, sizeof other, "%s/notes.txt", docs);
         write_text(other, "not a project");
         scan_once(&c, NULL);
@@ -141,12 +141,13 @@ int main(void) {
 
     /* ---- the temp working project goes beside the folder it was saved in ---- */
     {
-        char docs[512], temp[512], proj[700], meta[700], dest[700];
+        char docs[1024], temp[1024], proj[1024], meta[1024], dest[1024];
         snprintf(docs, sizeof docs, "%s/MPC Documents", root);
         snprintf(temp, sizeof temp, "%s/TempProjects", root);
         snprintf(proj, sizeof proj, "%s/Temp-Project.xpj", temp);
         snprintf(meta, sizeof meta, "%s/original_project_data.txt", temp);
         snprintf(dest, sizeof dest, "%s/HAKAI Vault/Live Set", docs);
+        mkdir_p(docs);
         mkdir_p(temp);
         vault_test_cache_clear();
         vault_conf_t c;
@@ -155,8 +156,8 @@ int main(void) {
         c.temp = 1;
         c.keep = 2;
         setenv("MPC_VAULT_TEMP", temp, 1);
-        char meta_txt[1024];
-        snprintf(meta_txt, sizeof meta_txt, "Live Set\n%s/MPC Documents/Live Set.xpj\n", docs);
+        char meta_txt[2048];
+        snprintf(meta_txt, sizeof meta_txt, "Live Set\n%s/Live Set.xpj\n", docs);
         write_text(meta, meta_txt);
         write_text(proj, "working-copy-1");
         set_mtime(proj, 1767225600);
