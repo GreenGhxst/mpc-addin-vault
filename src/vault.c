@@ -8,8 +8,9 @@
  *     /media/.../MPC Documents and /media/.../Force Documents) — set scan_media=0 to skip;
  *   - the open project's working copy and the folder it was saved in (/data/TempProjects) —
  *     set temp=0 to skip.
- * When a project file changes (size or mtime) it copies it to <its folder>/HAKAI Vault/<name>/,
- * as YYYYMMDD-HHMMSS.xpj (the file's save time), keeping the newest "keep" versions and removing
+ * When a project file changes (size or mtime) it copies it to <scan root>/HAKAI Vault/<name>/
+ * (e.g. <MPC Documents folder>/HAKAI Vault/<name>/, even for a project in a subfolder), as
+ * YYYYMMDD-HHMMSS.xpj (the file's save time), keeping the newest "keep" versions and removing
  * only our own timestamped files. A copy is skipped if the file changes while it is read, so a save
  * in progress is never half-copied; the next scan picks it up.
  *
@@ -369,7 +370,9 @@ static int backup_one(const char *src, const char *dest_dir, int keep, const cha
 
 /* ---------- scanning ---------- */
 
-static void scan_dir(const char *root, int depth, const vault_conf_t *c, const char *log) {
+/* root is the folder being read; base is the scan root, under which this scan's backups go
+ * (<base>/HAKAI Vault/<project name>/), so a project in a subfolder keeps one backup folder. */
+static void scan_dir(const char *root, const char *base, int depth, const vault_conf_t *c, const char *log) {
     DIR *d = opendir(root);
     if (!d) return;
     struct dirent *e;
@@ -381,13 +384,13 @@ static void scan_dir(const char *root, int depth, const vault_conf_t *c, const c
         struct stat st;
         if (lstat(p, &st) != 0) continue;
         if (S_ISDIR(st.st_mode)) {
-            if (depth < 3) scan_dir(p, depth + 1, c, log);
+            if (depth < 3) scan_dir(p, base, depth + 1, c, log);
             continue;
         }
         if (!S_ISREG(st.st_mode) || !ends_with_xpj(nm)) continue;
         char name[96], dest[1024];
         project_label(p, name, sizeof name);
-        if (snprintf(dest, sizeof dest, "%s/%s/%s", root, VAULT_DIR, name) >= (int)sizeof dest) continue;
+        if (snprintf(dest, sizeof dest, "%s/%s/%s", base, VAULT_DIR, name) >= (int)sizeof dest) continue;
         backup_one(p, dest, c->keep, log);
     }
     closedir(d);
@@ -442,7 +445,7 @@ static void scan_once(const vault_conf_t *c, const char *log) {
     char *save = NULL;
     for (char *p = strtok_r(extra, ":", &save); p; p = strtok_r(NULL, ":", &save)) {
         trim(p);
-        if (is_abs_safe(p)) scan_dir(p, 0, c, log);
+        if (is_abs_safe(p)) scan_dir(p, p, 0, c, log);
     }
     if (c->scan_media) {
         static const char *const fixed[] = {
@@ -450,14 +453,14 @@ static void scan_once(const vault_conf_t *c, const char *log) {
             "/media/az01-internal/MPC Documents", "/media/az01-internal/Force Documents",
             "/media/az01-internal-sd/MPC Documents", "/media/az01-internal-sd/Force Documents",
         };
-        for (size_t i = 0; i < sizeof fixed / sizeof fixed[0]; i++) scan_dir(fixed[i], 0, c, log);
+        for (size_t i = 0; i < sizeof fixed / sizeof fixed[0]; i++) scan_dir(fixed[i], fixed[i], 0, c, log);
         glob_t g;
         if (glob("/media/*/MPC Documents", 0, NULL, &g) == 0) {
-            for (size_t i = 0; i < g.gl_pathc; i++) scan_dir(g.gl_pathv[i], 0, c, log);
+            for (size_t i = 0; i < g.gl_pathc; i++) scan_dir(g.gl_pathv[i], g.gl_pathv[i], 0, c, log);
             globfree(&g);
         }
         if (glob("/media/*/Force Documents", 0, NULL, &g) == 0) {
-            for (size_t i = 0; i < g.gl_pathc; i++) scan_dir(g.gl_pathv[i], 0, c, log);
+            for (size_t i = 0; i < g.gl_pathc; i++) scan_dir(g.gl_pathv[i], g.gl_pathv[i], 0, c, log);
             globfree(&g);
         }
     }

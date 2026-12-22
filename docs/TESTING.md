@@ -30,8 +30,9 @@ at the repository root and in the release notes.
 2. **Check it started.** `cat /data/mpc-addins/vault/vault.log` should end with `HAKAI Vault started (pid N)`. MPC should
    start normally (the addin starts a thread and returns).
 3. **Save a project.** Save a project to `MPC Documents` (or your `folders=` folder). Within `interval` seconds
-   `vault.log` should show `backed up ... -> .../HAKAI Vault/<name>/<timestamp>.xpj`, and the folder should show in
-   MPC's browser (Files) and on the computer (SD/USB drive or FileBrowser addin).
+   `vault.log` should show `backed up ... -> .../HAKAI Vault/<name>/<timestamp>.xpj` (the `HAKAI Vault` folder in your
+   MPC Documents folder), and the folder should show in MPC's browser (Files) and on the computer (SD/USB drive or
+   FileBrowser addin).
 4. **Change the project.** Add a track or a pad, save again. A second timestamped `.xpj` should appear; the first
    should stay. Save repeatedly (with `keep=2` to make it quick) and confirm only the newest two are kept.
 5. **Confirm the copy is usable.** Copy one `HAKAI Vault/<name>/<timestamp>.xpj` back over the project's `.xpj` (or
@@ -47,5 +48,6 @@ at the repository root and in the release notes.
 8. **No side effects.** With the addin installed, MPC's boot time should be unchanged, the screen/audio and the
    plugins should behave as before, and no DRM errors should appear (`journalctl` / `dmesg`).
 
-Known limits: only `*.xpj` files are backed up; backups live on the project's own drive; the working-copy check is the
-MPC Sample's `/data/TempProjects` path; the addin only runs inside `/usr/bin/MPC` or `MPC Sample`.
+Known limits: only `*.xpj` files are backed up; backups live in the `HAKAI Vault` folder inside the project's MPC
+Documents folder (on the project's own drive); the working-copy check is the MPC Sample's `/data/TempProjects`
+path; the addin only runs inside `/usr/bin/MPC` or `MPC Sample`.

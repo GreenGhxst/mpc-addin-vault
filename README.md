@@ -18,8 +18,9 @@ It uses the shared addin installer and release tooling from [mpc-vst-plugins](ht
   `/media/<volume>/MPC Documents` and `/media/<volume>/Force Documents` (subfolders too, but never symlinks and
   never its own backup folders). Extra folders can be listed in `vault.conf` (`folders=/path:/another`).
 - **Backs up every saved project.** A project is `*.xpj`. When its size or mtime changes, it is copied into
-  `<its project folder>/HAKAI Vault/<project name>/YYYYMMDD-HHMMSS.xpj` (the save time). The newest `keep` versions
-  are kept (default 30), and only files that follow that timestamp name are ever removed.
+  `<MPC Documents folder>/HAKAI Vault/<project name>/YYYYMMDD-HHMMSS.xpj` (the save time), even when the
+  project is in a subfolder. The newest `keep` versions are kept (default 30), and only files that follow that
+  timestamp name are ever removed.
 - **The MPC Sample's working copy.** On the Sample the open project is `/data/TempProjects/Temp-Project.xpj`, with
   `original_project_data.txt` beside it naming the project and the folder it was saved in. That working copy is copied to
   the saved folder's `HAKAI Vault/<project name>/` (or `/data/TempProjects/HAKAI Vault/Working Project/` when it has
