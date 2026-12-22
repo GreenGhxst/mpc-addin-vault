@@ -1,0 +1,7 @@
+ADDIN_ID=vault
+ADDIN_NAME="HAKAI Vault"
+ADDIN_SO=mpc_vault_addin.so
+ADDIN_CONF=vault.conf
+ADDIN_FILES=""
+ADDIN_DONE="Saved project backups are in the HAKAI Vault folders next to your projects. Edit vault.conf in this folder to tune it; changes apply on the next scan."
+ADDIN_NETWORK=""

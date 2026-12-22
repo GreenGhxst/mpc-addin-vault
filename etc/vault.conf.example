@@ -1,0 +1,22 @@
+# HAKAI Vault settings. Read again on every scan; edit and save, no MPC restart needed.
+# This file lives in the addin's folder: /data/mpc-addins/vault/vault.conf.
+
+# Master switch: 0 leaves the library loaded and idle.
+enabled=1
+
+# Seconds between scans (5 .. 86400).
+interval=15
+
+# How many backups to keep per project (1 .. 500), newest kept.
+keep=30
+
+# Scan MPC's own project folders: /sdcard/MPC Documents, /sdcard/Force Documents and
+# /media/*/MPC Documents and /media/*/Force Documents (0 = skip).
+scan_media=1
+
+# Back up the open project's working copy under /data/TempProjects (the MPC Sample).
+temp=1
+
+# Extra project folders, absolute paths separated by ':'.
+# folders=/sdcard/My Projects:/media/9A5E-BA8A/MPC Documents
+folders=

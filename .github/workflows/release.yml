@@ -1,0 +1,33 @@
+name: HAKAI Vault release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (x.y.z)"
+        required: true
+        default: "1.0.0"
+      dry_run:
+        description: "Build and package only (no draft release)"
+        type: boolean
+        default: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/addin-release.yml@d4340b735928a45df1495158c3c875bf51b01114
+    with:
+      tag: "vault-addin-v${{ inputs.version || '1.0.0' }}"
+      version: ${{ inputs.version || '1.0.0' }}
+      tools_ref: d4340b735928a45df1495158c3c875bf51b01114
+      package_dir: build/package
+      build: "sh tools/build_armv7.sh build/package"
+      package_dir_aarch64: build/package-aarch64
+      build_aarch64: "sh tools/build_aarch64.sh build/package-aarch64"
+      host_test: "sh tools/test_host.sh"
+      about: "Keeps versioned backups of your MPC projects in HAKAI Vault folders, every time you save."
+      license: MIT
+      dry_run: ${{ inputs.dry_run || false }}
